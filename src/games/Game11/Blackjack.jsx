@@ -143,7 +143,7 @@ function Blackjack() {
               ) : dealer.map(card => `${card.value}${card.suit}`).join(' ')
             ) : '—'}
           </div>
-          <div style={{ marginTop: 8, color: 'var(--text-muted)' }}>Dealer Score: <strong>{calcScore(dealer)}</strong></div>
+          <div style={{ marginTop: 8, color: 'var(--text-muted)' }}>Dealer Score: <strong>{gameOver || !player.length ? calcScore(dealer) : getValue(dealer[0]) + '+ ?'}</strong></div>
         </div>
         <div style={{ flex: 1 }}>
           <div style={{ marginBottom: 6, color: '#c7d4df' }}>Player</div>

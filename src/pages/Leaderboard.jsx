@@ -3,20 +3,14 @@ import games from '../data/games.json';
 
 const readHighScoreFor = (game) => {
   try {
-    // common patterns
+    // common patterns (deduplicated)
     const keys = [
       `highScore:${game.id}`,
       `${game.id}HighScore`,
       `${game.id}Highscore`,
-      `${game.id}Highscore`,
-      `${game.id}Highscore`,
-      `${game.id}HighScore`,
-      `${game.id}Highscore`,
-      `${game.id}Highscore`,
       // fallback specific names
       game.id === 'box-dodger' ? 'tetrisHighScore' : null,
       game.id === 'snake' ? 'snakeHighScore' : null,
-      game.id === 'clicker-hero' ? 'highScore:clicker-hero' : null,
     ].filter(Boolean);
 
     for (const k of keys) {

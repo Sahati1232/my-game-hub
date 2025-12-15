@@ -1,40 +1,97 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Gamepad2, Shuffle } from 'lucide-react';
+import { Shuffle } from 'lucide-react';
 import gamesData from '../../data/games.json';
-import Mascot from '../../assets/mascot.svg';
 
 const Navbar = () => {
   const location = useLocation();
-  const isHome = location.pathname === '/';
 
   return (
     <nav style={{
-      background: 'rgba(3,10,18,0.95)',
-      position: 'sticky', top: 0, zIndex: 100,
-      padding: '10px 0',
-      boxShadow: '0 6px 30px rgba(2,6,23,0.6)'
+      background: 'rgba(10, 10, 15, 0.9)',
+      backdropFilter: 'blur(12px)',
+      position: 'sticky', 
+      top: 0, 
+      zIndex: 100,
+      padding: '12px 0',
+      borderBottom: '1px solid rgba(255, 255, 255, 0.04)'
     }}>
-      {/* Logo fully left of the viewport */}
-      <Link to="/" style={{ position: 'absolute', left: 16, top: 10, display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none', zIndex: 60 }}>
-        <div className="mascot-inline mascot-glow" style={{ borderRadius: 8, background: 'linear-gradient(135deg, rgba(31,159,255,0.14), rgba(139,92,246,0.06))' }}>
-          <img src={Mascot} alt="Game Hub" style={{ width: 28, height: 28, display: 'block' }} />
-        </div>
-      </Link>
+      <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        {/* Logo */}
+        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none' }}>
+          <img 
+            src="/SBOXGAME.png" 
+            alt="Source 2 Playground" 
+            style={{ 
+              width: 32, 
+              height: 32, 
+              borderRadius: 8,
+              objectFit: 'cover'
+            }} 
+          />
+          <span style={{ 
+            color: '#ffffff', 
+            fontWeight: 600, 
+            fontSize: '0.95rem',
+            letterSpacing: '-0.01em'
+          }}>SBOX: Games</span>
+        </Link>
 
-      <div className="container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', position: 'relative' }}>
-        {/* Centered nav text buttons */}
-        <div style={{ display: 'flex', gap: '28px', alignItems: 'center', justifyContent: 'center' }}>
-          <Link to="/games" style={{ color: location.pathname === '/games' ? '#7fb0ff' : '#b9c6d6', fontWeight: 600, textDecoration: 'none' }}>Library</Link>
-          <Link to="/leaderboard" style={{ color: location.pathname === '/leaderboard' ? '#7fb0ff' : '#b9c6d6', fontWeight: 600, textDecoration: 'none' }}>Leaderboards</Link>
+        {/* Center nav links */}
+        <div style={{ display: 'flex', gap: '32px', alignItems: 'center' }}>
+          <Link 
+            to="/games" 
+            style={{ 
+              color: location.pathname === '/games' ? '#ffffff' : '#71717a', 
+              fontWeight: 500, 
+              fontSize: '0.9rem',
+              textDecoration: 'none',
+              transition: 'color 150ms ease'
+            }}
+          >
+            Library
+          </Link>
+          <Link 
+            to="/leaderboard" 
+            style={{ 
+              color: location.pathname === '/leaderboard' ? '#ffffff' : '#71717a', 
+              fontWeight: 500, 
+              fontSize: '0.9rem',
+              textDecoration: 'none',
+              transition: 'color 150ms ease'
+            }}
+          >
+            Leaderboards
+          </Link>
         </div>
 
-        {/* Right side: icons anchored to the corner */}
-        <div style={{ position: 'absolute', right: 16, display: 'flex', gap: 8, alignItems: 'center' }}>
-          <button onClick={(e) => { e.preventDefault(); const id = gamesData[Math.floor(Math.random()*gamesData.length)].id; window.location.href = `/play/${id}`; }} title="Surprise Me" style={{ background: 'linear-gradient(90deg, rgba(31,159,255,0.08), rgba(139,92,246,0.04))', border: '1px solid rgba(255,255,255,0.04)', padding: 8, borderRadius: 8 }} aria-label="Surprise Me">
-            <Shuffle size={18} color="#fef3c7" />
-          </button>
-        </div>
+        {/* Right side */}
+        <button 
+          onClick={(e) => { 
+            e.preventDefault(); 
+            const id = gamesData[Math.floor(Math.random()*gamesData.length)].id; 
+            window.location.href = `/play/${id}`; 
+          }} 
+          title="Random Game" 
+          style={{ 
+            background: 'rgba(99, 102, 241, 0.1)', 
+            border: '1px solid rgba(99, 102, 241, 0.2)', 
+            padding: '8px 12px', 
+            borderRadius: 8,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            color: '#a1a1aa',
+            fontSize: '0.85rem',
+            fontWeight: 500,
+            cursor: 'pointer',
+            transition: 'all 150ms ease'
+          }} 
+          aria-label="Random Game"
+        >
+          <Shuffle size={16} />
+          <span style={{ display: 'none' }}>Random</span>
+        </button>
       </div>
     </nav>
   );

@@ -59,14 +59,9 @@ const GameCard = ({ game }) => {
   const accentRgb = hexToRgb(accentColor.replace('#','')) || null;
   const accentGlow = accentRgb ? `rgba(${accentRgb.r}, ${accentRgb.g}, ${accentRgb.b}, 0.30)` : 'rgba(6, 182, 212, 0.20)';
   // Detect system reduced-motion preference (production-ready)
-  const systemPrefersReduced = typeof window !== 'undefined'
+  const prefersReduced = typeof window !== 'undefined'
     ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
     : false;
-
-  // TEMP: Force animations ON for visual testing. Remove after testing.
-  const prefersReduced = false;  // TEMP: Force animations ON (remove after testing)
-  // For production, switch to the system preference by uncommenting below:
-  // const prefersReduced = systemPrefersReduced;
   const decoSpring = { type: 'spring', stiffness: 150, damping: 19, mass: 0.9 };
 
   const renderDecoration = (id, isHovered) => {
@@ -100,6 +95,7 @@ const GameCard = ({ game }) => {
                 <stop offset="100%" stopColor={pal.primary} />
               </linearGradient>
             </defs>
+            {/* Snake body - always slithering with strokeDashoffset */}
             <motion.path
               d="M18 120 C60 60, 120 60, 162 120 C204 180, 246 180, 282 120"
               fill="none"
@@ -108,19 +104,71 @@ const GameCard = ({ game }) => {
               strokeLinecap="round"
               strokeDasharray="16 10"
               initial={{ strokeDashoffset: 0 }}
-              animate={ !prefersReduced && isHovered ? { strokeDashoffset: -140 } : { strokeDashoffset: 0 } }
-              transition={ !prefersReduced && isHovered ? { duration: 1.2, ease: 'linear', repeat: Infinity, repeatType: 'loop' } : { duration: 0.6, ease: 'easeOut' } }
+              animate={{ strokeDashoffset: isHovered ? -140 : [-26, -52, -26] }}
+              transition={isHovered 
+                ? { duration: 0.8, ease: 'linear', repeat: Infinity, repeatType: 'loop' } 
+                : { duration: 4, ease: 'easeInOut', repeat: Infinity, repeatType: 'loop' }
+              }
             />
-            <ellipse cx="30" cy="18" rx="8" ry="6" fill={pal.primary} transform="rotate(-12 30 18)" />
-            <circle cx="34" cy="16" r="1.2" fill="#071226" />
+            {/* Snake head - subtle idle bobbing */}
+            <motion.g
+              animate={isHovered 
+                ? { rotate: [-12, -8, -12], y: [0, -2, 0] }
+                : { rotate: [-12, -15, -12], y: [0, 1, 0] }
+              }
+              transition={{ 
+                duration: isHovered ? 0.6 : 3, 
+                ease: 'easeInOut', 
+                repeat: Infinity, 
+                repeatType: 'mirror' 
+              }}
+              style={{ originX: '30px', originY: '18px' }}
+            >
+              <ellipse cx="30" cy="18" rx="8" ry="6" fill={pal.primary} />
+              <circle cx="34" cy="16" r="1.2" fill="#071226" />
+              {/* Tongue - flicking animation */}
+              <motion.path
+                d="M38 18 L44 16 M44 16 L46 14 M44 16 L46 18"
+                stroke="#ef4444"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                fill="none"
+                animate={isHovered 
+                  ? { opacity: [0, 1, 1, 0], scaleX: [0.5, 1, 1, 0.5] }
+                  : { opacity: [0, 1, 0], scaleX: [0.3, 1, 0.3] }
+                }
+                transition={{ 
+                  duration: isHovered ? 0.4 : 2, 
+                  repeat: Infinity, 
+                  repeatDelay: isHovered ? 0.2 : 1.5,
+                  ease: 'easeInOut' 
+                }}
+              />
+            </motion.g>
+            {/* Apple - gentle floating pulse */}
             <motion.g transform="translate(220,110)">
               <motion.circle
                 cx={28}
                 cy={-40}
                 r={8}
                 fill="#ef4444"
-                animate={ !prefersReduced && isHovered ? { cx: [28, 20, 14, 20, 28] } : { cx: 28 } }
-                transition={ !prefersReduced && isHovered ? { duration: 1.6, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' } : decoSpring }
+                animate={isHovered 
+                  ? { cx: [28, 20, 14, 20, 28], scale: [1, 1.1, 1] } 
+                  : { cy: [-40, -43, -40], scale: [1, 1.05, 1] }
+                }
+                transition={isHovered 
+                  ? { duration: 1.6, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' } 
+                  : { duration: 2.5, repeat: Infinity, ease: 'easeInOut' }
+                }
+              />
+              {/* Apple shine */}
+              <motion.circle
+                cx={25}
+                cy={-44}
+                r={2}
+                fill="rgba(255,255,255,0.4)"
+                animate={{ opacity: [0.3, 0.6, 0.3] }}
+                transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
               />
             </motion.g>
           </motion.svg>
@@ -129,20 +177,33 @@ const GameCard = ({ game }) => {
         return (
           <motion.svg viewBox="0 0 300 180" preserveAspectRatio="xMidYMid meet" style={{ width: '100%', height: '100%' }}>
             <rect x="0" y="0" width="300" height="180" rx="0" fill="none" />
+            {/* First card - idle subtle wobble */}
             <motion.g
               transform="translate(20,60)"
-              transformOrigin="30px 45px"
-              animate={ !prefersReduced && isHovered ? { rotate: [0, 5, 0] } : { rotate: 0 } }
-              transition={ !prefersReduced && isHovered ? { duration: 2, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' } : decoSpring }
+              style={{ originX: '30px', originY: '45px' }}
+              animate={isHovered 
+                ? { rotate: [0, 5, 0] } 
+                : { rotate: [-2, 2, -2], y: [0, -2, 0] }
+              }
+              transition={isHovered 
+                ? { duration: 0.8, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' }
+                : { duration: 4, repeat: Infinity, ease: 'easeInOut' }
+              }
             >
               <rect x="0" y="0" width="60" height="90" rx="6" fill={pal.primary} opacity="0.95" />
               <text x="30" y="45" fontSize="12" fill="#000" textAnchor="middle">K♠</text>
             </motion.g>
+            {/* Second card - appears on hover, idle float */}
             <motion.g
               transform="translate(100,60)"
-              initial={{ opacity: 0 }}
-              animate={ !prefersReduced && isHovered ? { opacity: [0, 1, 1] } : { opacity: 0 } }
-              transition={ !prefersReduced && isHovered ? { delay: 1, duration: 1, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' } : decoSpring }
+              animate={isHovered 
+                ? { opacity: [0, 1, 1], y: [10, 0, 0] } 
+                : { opacity: 0.3, y: [0, -3, 0], rotate: [1, -1, 1] }
+              }
+              transition={isHovered 
+                ? { duration: 0.6, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' }
+                : { duration: 5, repeat: Infinity, ease: 'easeInOut' }
+              }
             >
               <rect x="0" y="0" width="60" height="90" rx="6" fill={pal.secondary} opacity="0.95" />
               <text x="30" y="45" fontSize="12" fill="#000" textAnchor="middle">K♥</text>
@@ -153,27 +214,41 @@ const GameCard = ({ game }) => {
       case 'rock-paper-scissors':
         return (
           <motion.svg viewBox="0 0 300 180" preserveAspectRatio="xMidYMid meet" style={{ width: '100%', height: '100%' }}>
+            {/* Rock - idle gentle pulse */}
             <motion.path d="M60 90 Q70 70 80 90 M80 90 Q70 110 60 90" stroke={pal.primary} strokeWidth="4" fill="none"
-              animate={ !prefersReduced && isHovered ? { scale: [1, 1.1, 1] } : { scale: 1 } }
-              transition={ !prefersReduced && isHovered ? { duration: 1.5, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' } : decoSpring } />
+              animate={isHovered 
+                ? { scale: [1, 1.15, 1], rotate: [0, 5, 0] } 
+                : { scale: [1, 1.05, 1], y: [0, -2, 0] }
+              }
+              transition={{ duration: isHovered ? 1.2 : 3, repeat: Infinity, ease: 'easeInOut' }} 
+            />
+            {/* Scissors - idle subtle motion */}
             <motion.path d="M200 90 L220 70 L240 90 L220 110 Z" stroke={pal.secondary} strokeWidth="4" fill="none"
-              animate={ !prefersReduced && isHovered ? { scale: [1, 1.1, 1] } : { scale: 1 } }
-              transition={ !prefersReduced && isHovered ? { duration: 1.5, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' } : decoSpring } />
+              animate={isHovered 
+                ? { scale: [1, 1.15, 1], rotate: [0, -5, 0] } 
+                : { scale: [1, 1.03, 1], rotate: [0, 3, 0] }
+              }
+              transition={{ duration: isHovered ? 1.2 : 3.5, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }} 
+            />
           </motion.svg>
         );
       case 'box-dodger':
         return (
           <motion.svg viewBox="0 0 300 180" preserveAspectRatio="xMidYMid meet" style={{ width: '100%', height: '100%' }}>
             <rect x="0" y="0" width="300" height="180" rx="0" fill="none" />
+            {/* Tetris blocks - always falling slowly in idle, faster on hover */}
             <motion.rect x="50" y="0" width="20" height="20" rx="3" fill={pal.primary}
-              animate={ !prefersReduced && isHovered ? { y: [0, 160] } : { y: 0 } }
-              transition={ !prefersReduced && isHovered ? { duration: 3, repeat: Infinity, ease: 'linear', repeatType: 'loop' } : decoSpring } />
+              animate={{ y: [0, 160, 0] }}
+              transition={{ duration: isHovered ? 2 : 8, repeat: Infinity, ease: 'linear' }} 
+            />
             <motion.rect x="100" y="0" width="20" height="20" rx="3" fill={pal.secondary}
-              animate={ !prefersReduced && isHovered ? { y: [0, 160] } : { y: 0 } }
-              transition={ !prefersReduced && isHovered ? { delay: 0.5, duration: 2.5, repeat: Infinity, ease: 'linear', repeatType: 'loop' } : decoSpring } />
+              animate={{ y: [40, 160, 0, 40] }}
+              transition={{ duration: isHovered ? 1.8 : 7, repeat: Infinity, ease: 'linear' }} 
+            />
             <motion.rect x="150" y="0" width="20" height="20" rx="3" fill="#f59e0b"
-              animate={ !prefersReduced && isHovered ? { y: [0, 160] } : { y: 0 } }
-              transition={ !prefersReduced && isHovered ? { delay: 1, duration: 2, repeat: Infinity, ease: 'linear', repeatType: 'loop' } : decoSpring } />
+              animate={{ y: [80, 160, 0, 80] }}
+              transition={{ duration: isHovered ? 1.5 : 6, repeat: Infinity, ease: 'linear' }} 
+            />
           </motion.svg>
         );
       case 'clicker-hero':
@@ -181,23 +256,37 @@ const GameCard = ({ game }) => {
           <motion.svg viewBox="0 0 300 180" preserveAspectRatio="xMidYMid meet" style={{ width: '100%', height: '100%' }}>
             <rect x="0" y="0" width="300" height="180" rx="0" fill="none" />
             <motion.g transform="translate(16,12)">
+              {/* Click button - idle pulsing, faster on hover */}
               <motion.circle cx="40" cy="40" r={26} fill={pal.primary} opacity={0.95}
-                animate={ !prefersReduced && isHovered ? { r: [26, 28, 26] } : { r: 26 } }
-                transition={ !prefersReduced && isHovered ? { duration: 1, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' } : { duration: 0.6 } }
+                animate={isHovered 
+                  ? { r: [26, 30, 26], scale: [1, 1.08, 1] } 
+                  : { r: [26, 27, 26], scale: [1, 1.02, 1] }
+                }
+                transition={{ duration: isHovered ? 0.6 : 2.5, repeat: Infinity, ease: 'easeInOut' }}
               />
-              <motion.text x="40" y={ !prefersReduced && isHovered ? [36, 46, 36] : 46 } fontSize="20" fontWeight="800" fill="#fff" textAnchor="middle"
-                transition={ !prefersReduced && isHovered ? { duration: 1.2, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' } : decoSpring }
+              {/* +1 text - bouncing */}
+              <motion.text x="40" y="46" fontSize="20" fontWeight="800" fill="#fff" textAnchor="middle"
+                animate={isHovered 
+                  ? { y: [46, 40, 46], scale: [1, 1.2, 1] } 
+                  : { y: [46, 44, 46] }
+                }
+                transition={{ duration: isHovered ? 0.5 : 2, repeat: Infinity, ease: 'easeInOut' }}
               >
-                <tspan>+1</tspan>
+                +1
               </motion.text>
               <g transform="translate(100,20)" opacity="0.85">
                 <rect x="0" y="0" width="18" height="18" rx="4" fill={pal.secondary} />
                 <rect x="10" y="10" width="18" height="18" rx="4" fill="#34d399" />
               </g>
             </motion.g>
+            {/* Sparkle effect */}
             <motion.path d="M100 100 L110 90 L120 100" stroke="#fff" strokeWidth="4" fill="none"
-              animate={ !prefersReduced && isHovered ? { y: [0, 10, 0], scale: [1, 1.2, 1] } : { y: 0, scale: 1 } }
-              transition={ !prefersReduced && isHovered ? { duration: 0.5, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' } : decoSpring } />
+              animate={isHovered 
+                ? { y: [0, -15], opacity: [1, 0], scale: [1, 1.3] } 
+                : { y: [0, -5, 0], opacity: [0.5, 0.8, 0.5] }
+              }
+              transition={{ duration: isHovered ? 0.4 : 3, repeat: Infinity, ease: 'easeOut' }} 
+            />
           </motion.svg>
         );
       case 'memory-card':
@@ -205,12 +294,28 @@ const GameCard = ({ game }) => {
           <motion.svg viewBox="0 0 300 180" preserveAspectRatio="xMidYMid meet" style={{ width: '100%', height: '100%' }}>
             <rect x="0" y="0" width="300" height="180" rx="0" fill="none" />
             <motion.g transform="translate(16,12)">
-              <motion.rect x="0" y={ !prefersReduced && isHovered ? [-6, 0, -6] : 0 } width="44" height="62" rx="6" fill={pal.primary} 
-                transition={ !prefersReduced && isHovered ? { duration: 1.5, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' } : decoSpring } />
-              <motion.rect x="34" y={ !prefersReduced && isHovered ? [2, 6, 2] : 6 } width="44" height="62" rx="6" fill={pal.secondary} 
-                transition={ !prefersReduced && isHovered ? { duration: 1.7, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' } : decoSpring } />
-              <motion.rect x="68" y={ !prefersReduced && isHovered ? [10, 12, 10] : 12 } width="44" height="62" rx="6" fill="#60a5fa" 
-                transition={ !prefersReduced && isHovered ? { duration: 1.3, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' } : decoSpring } />
+              {/* Cards - idle floating */}
+              <motion.rect x="0" width="44" height="62" rx="6" fill={pal.primary} 
+                animate={isHovered 
+                  ? { y: [-6, 0, -6] }
+                  : { y: [0, -3, 0], rotate: [-2, 2, -2] }
+                }
+                transition={{ duration: isHovered ? 1.5 : 4, repeat: Infinity, ease: 'easeInOut' }} 
+              />
+              <motion.rect x="34" width="44" height="62" rx="6" fill={pal.secondary} 
+                animate={isHovered 
+                  ? { y: [2, 6, 2] }
+                  : { y: [3, 0, 3], rotate: [1, -1, 1] }
+                }
+                transition={{ duration: isHovered ? 1.7 : 4.5, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }} 
+              />
+              <motion.rect x="68" width="44" height="62" rx="6" fill="#60a5fa" 
+                animate={isHovered 
+                  ? { y: [10, 12, 10] }
+                  : { y: [6, 3, 6], rotate: [-1, 2, -1] }
+                }
+                transition={{ duration: isHovered ? 1.3 : 5, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }} 
+              />
             </motion.g>
           </motion.svg>
         );
@@ -218,12 +323,30 @@ const GameCard = ({ game }) => {
         return (
           <motion.svg viewBox="0 0 300 180" preserveAspectRatio="xMidYMid meet" style={{ width: '100%', height: '100%' }}>
             <rect x="0" y="0" width="300" height="180" rx="0" fill="none" />
-            <motion.g opacity={0.12} fill={pal.primary} animate={ !prefersReduced && isHovered ? { opacity: [0.12, 0.9, 0.12] } : { opacity: 0.12 } } 
-              transition={ !prefersReduced && isHovered ? { duration: 2, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' } : decoSpring }>
-              <text x="18" y="24" fontSize="24" fontWeight="800">X</text>
-              <text x="282" y="24" fontSize="24" fontWeight="800" textAnchor="end">O</text>
-              <text x="18" y="156" fontSize="24" fontWeight="800">O</text>
-              <text x="282" y="156" fontSize="24" fontWeight="800" textAnchor="end">X</text>
+            {/* X and O symbols - idle subtle pulse, brighter on hover */}
+            <motion.g fill={pal.primary}
+              animate={isHovered 
+                ? { opacity: [0.12, 0.9, 0.12] }
+                : { opacity: [0.15, 0.35, 0.15] }
+              }
+              transition={{ duration: isHovered ? 2 : 5, repeat: Infinity, ease: 'easeInOut' }}
+            >
+              <motion.text x="18" y="24" fontSize="24" fontWeight="800"
+                animate={isHovered ? { scale: [1, 1.2, 1] } : { y: [0, -2, 0] }}
+                transition={{ duration: isHovered ? 1.5 : 3, repeat: Infinity, ease: 'easeInOut' }}
+              >X</motion.text>
+              <motion.text x="282" y="24" fontSize="24" fontWeight="800" textAnchor="end"
+                animate={isHovered ? { scale: [1, 1.2, 1] } : { y: [0, 2, 0] }}
+                transition={{ duration: isHovered ? 1.5 : 3.5, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
+              >O</motion.text>
+              <motion.text x="18" y="156" fontSize="24" fontWeight="800"
+                animate={isHovered ? { scale: [1, 1.2, 1] } : { y: [0, 2, 0] }}
+                transition={{ duration: isHovered ? 1.5 : 4, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
+              >O</motion.text>
+              <motion.text x="282" y="156" fontSize="24" fontWeight="800" textAnchor="end"
+                animate={isHovered ? { scale: [1, 1.2, 1] } : { y: [0, -2, 0] }}
+                transition={{ duration: isHovered ? 1.5 : 3.2, repeat: Infinity, ease: 'easeInOut', delay: 0.7 }}
+              >X</motion.text>
             </motion.g>
           </motion.svg>
         );
@@ -232,19 +355,57 @@ const GameCard = ({ game }) => {
           <motion.svg viewBox="0 0 300 180" preserveAspectRatio="xMidYMid meet" style={{ width: '100%', height: '100%' }}>
             <rect x="0" y="0" width="300" height="180" rx="0" fill="none" />
             <g transform="translate(40,24)">
+              {/* Gallows - static */}
               <line x1="0" y1="110" x2="80" y2="110" stroke={pal.primary} strokeWidth="3" />
               <line x1="40" y1="110" x2="40" y2="10" stroke={pal.primary} strokeWidth="3" />
               <line x1="40" y1="10" x2="70" y2="10" stroke={pal.primary} strokeWidth="3" />
-              <motion.circle cx="70" cy="22" r="6" fill={pal.primary} opacity={ !prefersReduced && isHovered ? { opacity: [0, 1] } : 1 } 
-                transition={ !prefersReduced && isHovered ? { delay: 0.5, duration: 1, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' } : decoSpring } />
-              <motion.line x1="70" y1="28" x2="70" y2="60" stroke={pal.primary} strokeWidth="3" opacity={ !prefersReduced && isHovered ? [0, 1] : 1 } 
-                transition={ !prefersReduced && isHovered ? { delay: 1, duration: 1, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' } : decoSpring } />
-              <motion.line x1="50" y1="40" x2="90" y2="40" stroke={pal.primary} strokeWidth="3" opacity={ !prefersReduced && isHovered ? [0, 1] : 1 } 
-                transition={ !prefersReduced && isHovered ? { delay: 1.5, duration: 1, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' } : decoSpring } />
-              <motion.line x1="60" y1="80" x2="70" y2="60" stroke={pal.primary} strokeWidth="3" opacity={ !prefersReduced && isHovered ? [0, 1] : 1 } 
-                transition={ !prefersReduced && isHovered ? { delay: 2, duration: 1, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' } : decoSpring } />
-              <motion.line x1="80" y1="80" x2="70" y2="60" stroke={pal.primary} strokeWidth="3" opacity={ !prefersReduced && isHovered ? [0, 1] : 1 } 
-                transition={ !prefersReduced && isHovered ? { delay: 2.5, duration: 1, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' } : decoSpring } />
+              {/* Rope - idle swinging */}
+              <motion.line x1="70" y1="10" x2="70" y2="16" stroke={pal.primary} strokeWidth="2"
+                animate={{ rotate: isHovered ? [-5, 5, -5] : [-2, 2, -2] }}
+                transition={{ duration: isHovered ? 0.6 : 2.5, repeat: Infinity, ease: 'easeInOut' }}
+                style={{ transformOrigin: '70px 10px' }}
+              />
+              {/* Head - idle subtle bob */}
+              <motion.circle cx="70" cy="22" r="6" fill={pal.primary}
+                animate={isHovered 
+                  ? { opacity: [0, 1], scale: [0.8, 1] }
+                  : { y: [0, 1, 0], opacity: [0.7, 0.9, 0.7] }
+                }
+                transition={{ duration: isHovered ? 1 : 3, repeat: Infinity, ease: 'easeInOut', delay: isHovered ? 0.5 : 0 }}
+              />
+              {/* Body */}
+              <motion.line x1="70" y1="28" x2="70" y2="60" stroke={pal.primary} strokeWidth="3"
+                animate={isHovered 
+                  ? { opacity: [0, 1] }
+                  : { opacity: [0.6, 0.85, 0.6] }
+                }
+                transition={{ duration: isHovered ? 1 : 3.5, repeat: Infinity, ease: 'easeInOut', delay: isHovered ? 1 : 0.3 }}
+              />
+              {/* Arms */}
+              <motion.line x1="50" y1="40" x2="90" y2="40" stroke={pal.primary} strokeWidth="3"
+                animate={isHovered 
+                  ? { opacity: [0, 1] }
+                  : { opacity: [0.5, 0.8, 0.5], rotate: [-1, 1, -1] }
+                }
+                transition={{ duration: isHovered ? 1 : 4, repeat: Infinity, ease: 'easeInOut', delay: isHovered ? 1.5 : 0.6 }}
+                style={{ transformOrigin: '70px 40px' }}
+              />
+              {/* Left leg */}
+              <motion.line x1="60" y1="80" x2="70" y2="60" stroke={pal.primary} strokeWidth="3"
+                animate={isHovered 
+                  ? { opacity: [0, 1] }
+                  : { opacity: [0.45, 0.75, 0.45] }
+                }
+                transition={{ duration: isHovered ? 1 : 4.5, repeat: Infinity, ease: 'easeInOut', delay: isHovered ? 2 : 0.9 }}
+              />
+              {/* Right leg */}
+              <motion.line x1="80" y1="80" x2="70" y2="60" stroke={pal.primary} strokeWidth="3"
+                animate={isHovered 
+                  ? { opacity: [0, 1] }
+                  : { opacity: [0.4, 0.7, 0.4] }
+                }
+                transition={{ duration: isHovered ? 1 : 5, repeat: Infinity, ease: 'easeInOut', delay: isHovered ? 2.5 : 1.2 }}
+              />
             </g>
           </motion.svg>
         );
@@ -253,11 +414,35 @@ const GameCard = ({ game }) => {
           <motion.svg viewBox="0 0 300 180" preserveAspectRatio="xMidYMid meet" style={{ width: '100%', height: '100%' }}>
             <rect x="0" y="0" width="300" height="180" rx="0" fill="none" />
             <g transform="translate(18,18)">
-              <rect x="0" y="0" width="28" height="28" rx="4" fill="#94a3b8" />
-              <rect x="34" y="0" width="28" height="28" rx="4" fill={pal.primary} />
-              <rect x="68" y="0" width="28" height="28" rx="4" fill="#60a5fa" />
-              <motion.circle cx="82" cy="36" r={ !prefersReduced && isHovered ? [6, 8, 6] : 6 } fill={pal.primary} opacity={ !prefersReduced && isHovered ? [0.9, 1, 0.9] : 0.9 } 
-                transition={ !prefersReduced && isHovered ? { duration: 1.4, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' } : decoSpring } />
+              {/* Grid cells - idle shimmer */}
+              <motion.rect x="0" y="0" width="28" height="28" rx="4" fill="#94a3b8"
+                animate={{ opacity: isHovered ? [0.8, 1, 0.8] : [0.7, 0.85, 0.7] }}
+                transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
+              />
+              <motion.rect x="34" y="0" width="28" height="28" rx="4" fill={pal.primary}
+                animate={{ opacity: isHovered ? [0.8, 1, 0.8] : [0.75, 0.9, 0.75] }}
+                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
+              />
+              <motion.rect x="68" y="0" width="28" height="28" rx="4" fill="#60a5fa"
+                animate={{ opacity: isHovered ? [0.8, 1, 0.8] : [0.7, 0.88, 0.7] }}
+                transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
+              />
+              {/* Mine - pulsing danger indicator */}
+              <motion.circle cx="82" cy="36" r="6" fill={pal.primary}
+                animate={isHovered 
+                  ? { r: [6, 8, 6], opacity: [0.9, 1, 0.9], scale: [1, 1.15, 1] }
+                  : { r: [6, 6.5, 6], opacity: [0.7, 0.9, 0.7] }
+                }
+                transition={{ duration: isHovered ? 1.4 : 3, repeat: Infinity, ease: 'easeInOut' }}
+              />
+              {/* Mine spikes - idle rotation */}
+              <motion.g transform="translate(82, 36)"
+                animate={{ rotate: isHovered ? [0, 360] : [0, 15, 0, -15, 0] }}
+                transition={{ duration: isHovered ? 3 : 8, repeat: Infinity, ease: isHovered ? 'linear' : 'easeInOut' }}
+              >
+                <line x1="-10" y1="0" x2="10" y2="0" stroke={pal.primary} strokeWidth="1.5" opacity="0.6" />
+                <line x1="0" y1="-10" x2="0" y2="10" stroke={pal.primary} strokeWidth="1.5" opacity="0.6" />
+              </motion.g>
             </g>
           </motion.svg>
         );
@@ -265,25 +450,53 @@ const GameCard = ({ game }) => {
         return (
           <motion.svg viewBox="0 0 300 180" preserveAspectRatio="xMidYMid meet" style={{ width: '100%', height: '100%' }}>
             <rect x="0" y="0" width="300" height="180" rx="0" fill="none" />
-            <motion.g transform="translate(160,24)" animate={ !prefersReduced && isHovered ? { x: [0, 4, 0] } : { x: 0 } } 
-              transition={ !prefersReduced && isHovered ? { duration: 1.6, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' } : decoSpring }>
-              <rect x="0" y="10" width="56" height="80" rx="6" fill={pal.primary} opacity="0.08" transform="rotate(-6 28 50)" />
-              <rect x="8" y="0" width="56" height="80" rx="6" fill={pal.primary} opacity="0.12" transform="rotate(6 36 40)" />
+            {/* Card stack - idle subtle movement, faster on hover */}
+            <motion.g transform="translate(160,24)"
+              animate={isHovered 
+                ? { x: [0, 4, 0] }
+                : { y: [0, -2, 0], rotate: [0, 0.5, 0] }
+              }
+              transition={{ duration: isHovered ? 1.6 : 4, repeat: Infinity, ease: 'easeInOut' }}
+            >
+              <motion.rect x="0" y="10" width="56" height="80" rx="6" fill={pal.primary} opacity="0.08" transform="rotate(-6 28 50)"
+                animate={{ opacity: isHovered ? [0.08, 0.15, 0.08] : [0.08, 0.12, 0.08] }}
+                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+              />
+              <motion.rect x="8" y="0" width="56" height="80" rx="6" fill={pal.primary} opacity="0.12" transform="rotate(6 36 40)"
+                animate={{ opacity: isHovered ? [0.12, 0.2, 0.12] : [0.12, 0.16, 0.12] }}
+                transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
+              />
             </motion.g>
           </motion.svg>
         );
       case 'math-quiz':
         return (
           <motion.svg viewBox="0 0 300 180" preserveAspectRatio="xMidYMid meet" style={{ width: '100%', height: '100%' }}>
-            <motion.g initial={{ opacity: 1 }} animate={ !prefersReduced && isHovered ? { opacity: 1 } : { opacity: 1 }}>
-              <motion.g initial={{ x: 0, opacity: 1 }} animate={ !prefersReduced && isHovered ? { x: [0, -6, 0], opacity: [1, 0, 1] } : { x: 0, opacity: 1 } } 
-                transition={ !prefersReduced && isHovered ? { duration: 2, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' } : decoSpring }>
+            {/* Math equations - always cycling between problems */}
+            <motion.g
+              animate={{ opacity: 1 }}
+            >
+              <motion.g
+                animate={isHovered 
+                  ? { x: [0, -6, 0], opacity: [1, 0, 1] }
+                  : { opacity: [1, 0.7, 1], y: [0, -2, 0] }
+                }
+                transition={{ duration: isHovered ? 2 : 6, repeat: Infinity, ease: 'easeInOut' }}
+              >
                 <text x="18" y="36" fontSize="20" fontWeight="800" fill={pal.secondary}>7 × 6 =</text>
-                <rect x="110" y="16" width="48" height="34" rx="6" fill={pal.primary} opacity="0.95" />
+                <motion.rect x="110" y="16" width="48" height="34" rx="6" fill={pal.primary} opacity="0.95"
+                  animate={{ scale: isHovered ? [1, 1.05, 1] : [1, 1.02, 1] }}
+                  transition={{ duration: isHovered ? 1 : 3, repeat: Infinity, ease: 'easeInOut' }}
+                />
                 <text x="134" y="40" fontSize="18" fontWeight="800" fill="#071226" textAnchor="middle">42</text>
               </motion.g>
-              <motion.g initial={{ x: 6, opacity: 0 }} animate={ !prefersReduced && isHovered ? { x: [6, 0, 6], opacity: [0, 1, 0] } : { x: 6, opacity: 0 } } 
-                transition={ !prefersReduced && isHovered ? { duration: 2, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' } : decoSpring }>
+              <motion.g
+                animate={isHovered 
+                  ? { x: [6, 0, 6], opacity: [0, 1, 0] }
+                  : { opacity: [0, 0.3, 0] }
+                }
+                transition={{ duration: isHovered ? 2 : 6, repeat: Infinity, ease: 'easeInOut' }}
+              >
                 <text x="18" y="36" fontSize="20" fontWeight="800" fill={pal.secondary}>8 × 7 =</text>
                 <rect x="110" y="16" width="48" height="34" rx="6" fill={pal.primary} opacity="0.95" />
                 <text x="134" y="40" fontSize="18" fontWeight="800" fill="#071226" textAnchor="middle">56</text>
@@ -295,12 +508,30 @@ const GameCard = ({ game }) => {
         return (
           <motion.svg viewBox="0 0 300 180" preserveAspectRatio="xMidYMid meet" style={{ width: '100%', height: '100%' }}>
             <rect x="0" y="0" width="300" height="180" rx="0" fill="none" />
-            <motion.g transform="translate(80,30)" animate={ !prefersReduced && isHovered ? { x: [0, 4, 0] } : { x: 0 } } 
-              transition={ !prefersReduced && isHovered ? { duration: 1.6, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' } : decoSpring }>
-              <rect x="0" y="0" width="64" height="96" rx="8" fill={pal.primary} opacity="0.12" transform="rotate(-8 32 48)" />
-              <rect x="18" y="6" width="64" height="96" rx="8" fill={pal.secondary} opacity="0.14" transform="rotate(6 50 54)" />
-              <motion.g transform="translate(34,20)" animate={ !prefersReduced && isHovered ? { y: [0, -4, 0] } : { y: 0 } } 
-                transition={ !prefersReduced && isHovered ? { duration: 1.4, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' } : decoSpring }>
+            {/* Card stack - idle floating, more movement on hover */}
+            <motion.g transform="translate(80,30)"
+              animate={isHovered 
+                ? { x: [0, 4, 0] }
+                : { y: [0, -3, 0], rotate: [-0.5, 0.5, -0.5] }
+              }
+              transition={{ duration: isHovered ? 1.6 : 4.5, repeat: Infinity, ease: 'easeInOut' }}
+            >
+              <motion.rect x="0" y="0" width="64" height="96" rx="8" fill={pal.primary} opacity="0.12" transform="rotate(-8 32 48)"
+                animate={{ opacity: isHovered ? [0.12, 0.2, 0.12] : [0.12, 0.18, 0.12] }}
+                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+              />
+              <motion.rect x="18" y="6" width="64" height="96" rx="8" fill={pal.secondary} opacity="0.14" transform="rotate(6 50 54)"
+                animate={{ opacity: isHovered ? [0.14, 0.22, 0.14] : [0.14, 0.2, 0.14] }}
+                transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
+              />
+              {/* Question mark - bouncing */}
+              <motion.g transform="translate(34,20)"
+                animate={isHovered 
+                  ? { y: [0, -4, 0], scale: [1, 1.1, 1] }
+                  : { y: [0, -2, 0], scale: [1, 1.03, 1] }
+                }
+                transition={{ duration: isHovered ? 1.4 : 3, repeat: Infinity, ease: 'easeInOut' }}
+              >
                 <text x="18" y="34" fontSize="18" fontWeight="800" fill="#071226">?</text>
               </motion.g>
             </motion.g>
@@ -375,292 +606,145 @@ const GameCard = ({ game }) => {
           try { if (game.componentKey) prefetchGame(game.componentKey); } catch (e) {}
         }}
         onHoverEnd={() => { setHovered(false); setTilt({ rx: 0, ry: 0, tx: 0, ty: 0 }); }}
-        onMouseMove={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect();
-          const cx = rect.left + rect.width / 2;
-          const cy = rect.top + rect.height / 2;
-          const dx = e.clientX - cx;
-          const dy = e.clientY - cy;
-          const rx = Math.max(Math.min((-dy / rect.height) * 6, 6), -6);
-          const ry = Math.max(Math.min((dx / rect.width) * 6, 6), -6);
-          const tx = Math.max(Math.min((dx / rect.width) * 4, 4), -4);
-          const ty = Math.max(Math.min((dy / rect.height) * 4, 4), -4);
-          setTilt({ rx, ry, tx, ty });
-        }}
-        className="game-card accent-glow"
+        className="game-card"
         layout
-        initial={{ opacity: 0, scale: 0.94 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.94 }}
-        whileHover={ !prefersReduced ? { y: -12, scale: 1.06, rotateZ: -1.5 } : { y: -6 } }
-        transition={{ type: "spring", stiffness: 140, damping: 18, mass: 0.9 }}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 8 }}
+        whileHover={{ y: -4 }}
+        transition={{ 
+          type: "spring", 
+          stiffness: 300, 
+          damping: 30,
+          opacity: { duration: 0.25 }
+        }}
         style={{
-          background: '#19213a',
-          borderRadius: 'var(--radius)',
+          background: '#111118',
+          borderRadius: 10,
           overflow: 'hidden',
-          boxShadow: 'var(--shadow-soft)',
+          boxShadow: hovered 
+            ? '0 8px 24px rgba(0,0,0,0.3)'
+            : '0 2px 8px rgba(0,0,0,0.2)',
           cursor: 'pointer',
           width: '100%',
-          border: '1px solid rgba(255,255,255,0.05)',
+          border: hovered ? '1px solid rgba(99, 102, 241, 0.3)' : '1px solid rgba(255,255,255,0.05)',
           position: 'relative',
-          filter: hovered ? 'brightness(1.06) saturate(1.05)' : undefined,
-          transition: 'filter 220ms ease, box-shadow 220ms ease',
-          boxShadow: hovered ? `0 14px 34px ${accentGlow}` : 'var(--shadow-soft)',
-          transformStyle: 'preserve-3d',
+          transition: 'box-shadow 200ms ease, border-color 200ms ease',
         }}
       >
-        {/* Neon overlay that softly lights the whole card on hover */}
-        <div style={{
-          position: 'absolute', inset: 0, zIndex: 20, pointerEvents: 'none',
-          opacity: hovered ? 1 : 0,
-          transition: 'opacity 260ms ease',
-          background: `radial-gradient(circle at 30% 30%, ${accentGlow} 0%, rgba(0,0,0,0) 35%), radial-gradient(circle at 70% 70%, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 22%)`,
-          mixBlendMode: 'screen',
-          filter: 'blur(12px)'
-        }} />
-
         {/* Thumbnail / Left Section */}
         <div className="game-card-thumb" style={{ 
           overflow: 'hidden', 
           position: 'relative',
-          background: '#0f172a',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center'
+          background: '#0a0a0f',
         }}>
-          {/* Ultra-smooth animated top accent bar */}
+          {/* Category accent bar */}
           <div style={{
             position: 'absolute',
             top: 0, left: 0, right: 0,
-            height: '5px',
+            height: '3px',
             background: accentColor,
             zIndex: 10,
-            borderRadius: '2px 2px 0 0',
-            overflow: 'hidden',
-            opacity: hovered ? 1 : 0.6,
-          }}>
-            <motion.div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                background: `linear-gradient(90deg,
-                  transparent 0%,
-                  ${accentGlow.replace('0.30)', '0.8)')} 30%,
-                  white 50%,
-                  ${accentGlow.replace('0.30)', '0.8)')} 70%,
-                  transparent 100%
-                )`,
-                filter: 'blur(2px)',
-                opacity: 0.8,
-              }}
-              animate={{ x: ['-100%', '100%'] }}
-              transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}
-            />
-          </div>
+            opacity: 0.8,
+          }} />
           
-          <div style={{ position: 'absolute', inset: 0, zIndex: 6, overflow: 'hidden' }}>
-            <motion.img
-              src={game.thumbnail}
-              alt={game.title}
-              loading="lazy"
-              animate={hovered && !prefersReduced ? {
-                scale: 1.15,
-                y: -6,
-                x: tilt.tx * 0.5,
-              } : { scale: 1, y: 0, x: 0 }}
-              transition={{ type: 'spring', stiffness: 200, damping: 22, mass: 1 }}
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                opacity: 0.95,
-                display: 'block',
-                willChange: 'transform'
-              }}
-              className="card-image"
-            />
-            <div style={{ position: 'absolute', inset: 0, zIndex: 8, pointerEvents: 'none', background: imageOverlay }} />
-            {/* removed diagonal shine in favor of full-card neon overlay */}
-          </div>
-
-            {/* Favorite button (clickable) */}
-            <button
-              onClick={toggleFavorite}
-              aria-label={isFavorite ? 'Remove favorite' : 'Add favorite'}
-              aria-pressed={isFavorite}
-              title={isFavorite ? 'Remove favorite' : 'Add favorite'}
-              style={{
-                position: 'absolute', top: 10, right: 10, zIndex: 22,
-                width: 36, height: 36, borderRadius: 10, border: 'none',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                background: 'rgba(0,0,0,0.36)', cursor: 'pointer', color: isFavorite ? '#ff6b6b' : '#ffffff'
-              }}
-              className={isFavorite ? 'fav-wiggle' : ''}
-            >
-              {/* Heart icon */}
-              {isFavorite ? (
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="#ff6b6b" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-                </svg>
-              ) : (
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-                </svg>
-              )}
-            </button>
-
-            {/* Per-card decoration (non-interactive) */}
-            {/* Decoration layer: animate together with the thumbnail image so decorations float above the image without moving text/background */}
-            <motion.div
-              aria-hidden
-              initial={{ x: 0, y: 0 }}
-              animate={ !prefersReduced ? (hovered ? { x: tilt.tx / 5, y: tilt.ty / 5 } : { x: 0, y: 0 }) : { x: 0, y: 0 } }
-              transition={{ type: 'spring', stiffness: 140, damping: 18, mass: 0.9 }}
-              style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 8 }}
-            >
-              <div style={{ width: '100%', height: '100%', opacity: 0.95 }}>
-                {renderDecoration(game.id, hovered)}
-              </div>
-            </motion.div>
-          
-          {/* Animated gradient overlay (neon) - respects reduced motion */}
-          {hovered && !prefersReduced && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, ease: 'easeOut' }}
-              style={{
-                position: 'absolute', inset: 0, zIndex: 9, pointerEvents: 'none',
-                background: `radial-gradient(circle at 20% 30%, ${accentGlow.replace('0.30)', '0.20)')}, rgba(255,255,255,0.02) 40%), radial-gradient(circle at 80% 70%, rgba(255,255,255,0.02), transparent 30%)`,
-                backgroundSize: '120% 120%',
-                opacity: 0.45,
-                mixBlendMode: 'screen'
-              }}
-            />
-          )}
-
-          {/* Hover Overlay (over thumbnail) */}
-          <motion.div 
-            initial={{ opacity: 0 }}
-            whileHover={{ opacity: 1 }}
+          {/* Image */}
+          <motion.img
+            src={game.thumbnail}
+            alt={game.title}
+            loading="lazy"
+            animate={hovered ? { scale: 1.05 } : { scale: 1 }}
+            transition={{ duration: 0.3, ease: 'easeOut' }}
             style={{
-              position: 'absolute', inset: 0,
-              background: 'linear-gradient(180deg, rgba(0,0,0,0.18), rgba(0,0,0,0.36))',
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              display: 'block',
+            }}
+          />
+          
+          {/* Subtle gradient overlay for better text contrast */}
+          <div style={{ 
+            position: 'absolute', 
+            inset: 0, 
+            background: 'linear-gradient(90deg, transparent 50%, rgba(17,17,24,0.9) 100%)',
+            pointerEvents: 'none',
+            zIndex: 5
+          }} />
+
+          {/* Favorite button */}
+          <button
+            onClick={toggleFavorite}
+            aria-label={isFavorite ? 'Remove favorite' : 'Add favorite'}
+            style={{
+              position: 'absolute', top: 8, right: 8, zIndex: 20,
+              width: 32, height: 32, borderRadius: 8, border: 'none',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              backdropFilter: 'blur(2px)'
+              background: 'rgba(0,0,0,0.5)', 
+              cursor: 'pointer', 
+              color: isFavorite ? '#f87171' : 'rgba(255,255,255,0.7)',
+              transition: 'background 150ms ease'
             }}
           >
-            <div style={{
-              background: 'rgba(255,255,255,0.06)',
-              borderRadius: 10, padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 8
-            }}>
-              <Play fill="white" size={18} />
-            </div>
-          </motion.div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill={isFavorite ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+            </svg>
+          </button>
         </div>
 
         {/* Content Section */}
         <div className="game-card-content" style={{ 
           display: 'flex', 
           flexDirection: 'column',
-          justifyContent: 'center'
+          justifyContent: 'center',
+          padding: '12px 14px'
         }}>
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'space-between', 
-            alignItems: 'flex-start',
-            marginBottom: '8px' 
+          <h3 style={{ 
+            fontSize: '0.95rem',
+            fontWeight: 600,
+            color: '#ffffff',
+            margin: '0 0 4px 0',
+            lineHeight: 1.3
           }}>
-            <motion.h3
-              animate={ !prefersReduced && hovered ? { textShadow: `0 10px 30px ${accentGlow}`, color: titleColor } : { textShadow: 'none', color: titleColor } }
-              transition={{ duration: 0.36, ease: 'easeOut' }}
-              style={{ 
-                fontSize: '1.1rem', 
-                fontWeight: 700, 
-                color: titleColor,
-                lineHeight: 1.2
-              }}
-            >
-              {game.title}
-            </motion.h3>
-          </div>
-
+            {game.title}
+          </h3>
+          
           <p style={{ 
-            fontSize: '0.85rem', 
-            color: 'var(--text-muted)', 
-            lineHeight: 1.5,
+            fontSize: '0.8rem',
+            color: '#71717a',
+            margin: '0 0 10px 0',
+            lineHeight: 1.4,
             display: '-webkit-box',
             WebkitLineClamp: 2,
             WebkitBoxOrient: 'vertical',
-            overflow: 'hidden',
-            marginBottom: 'auto' // Pushes category to bottom
+            overflow: 'hidden'
           }}>
             {game.description}
           </p>
 
-          <div style={{ marginTop: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ 
-              fontSize: '0.7rem', 
+          {/* Category tag */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{
+              fontSize: '0.7rem',
+              fontWeight: 500,
               color: accentColor,
-              background: `color-mix(in srgb, ${accentColor} 15%, transparent)`, 
-              padding: '4px 10px', 
-              borderRadius: '20px',
-              fontWeight: 600,
-              border: `1px solid color-mix(in srgb, ${accentColor} 30%, transparent)`
+              background: `${accentColor}15`,
+              padding: '3px 8px',
+              borderRadius: 4,
+              textTransform: 'uppercase',
+              letterSpacing: '0.03em'
             }}>
               {game.category}
             </span>
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-              {/* Badges */}
-              {badges && badges.length > 0 && (
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                  {badges.map(b => {
-                    const info = badgeInfo(b);
-                    return (
-                      <motion.span key={b}
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.18 }}
-                        title={info.label}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          width: 28,
-                          height: 20,
-                          borderRadius: 6,
-                          background: 'rgba(255,255,255,0.02)',
-                          color: '#f8fafc',
-                          fontSize: 12,
-                          padding: '0 6px',
-                          border: '1px solid rgba(255,255,255,0.04)'
-                        }}
-                      >
-                        <span style={{ marginRight: 6 }}>{info.symbol}</span>
-                      </motion.span>
-                    );
-                  })}
-                </div>
-              )}
-              {storedHighScore !== null && (
-                  <div style={{ fontSize: 12, color: 'var(--text-muted)', background: 'rgba(255,255,255,0.02)', padding: '4px 8px', borderRadius: 10, border: '1px solid rgba(255,255,255,0.03)' }}>
-                    PR: {Number(storedHighScore).toLocaleString()}
-                  </div>
-                )}
-              {resumeExists && (
-                <button
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    // navigate directly to play with resume flag
-                    navigate(`/play/${game.id}?resume=1`);
-                  }}
-                  title="Resume saved session"
-                  style={{ marginLeft: 8, fontSize: 12, color: '#071226', background: '#fbbf24', padding: '4px 8px', borderRadius: 10, fontWeight: 700, boxShadow: '0 2px 10px rgba(0,0,0,0.12)', border: 'none', cursor: 'pointer' }}
-                >Resume</button>
-              )}
-              <div style={{ marginLeft: 12, fontSize: 12, color: 'var(--text-muted)' }}>{game.players || '1-2 Players'}</div>
-            </div>
+            
+            {storedHighScore !== null && (
+              <span style={{
+                fontSize: '0.7rem',
+                color: '#52525b',
+              }}>
+                Best: {storedHighScore}
+              </span>
+            )}
           </div>
         </div>
       </motion.div>

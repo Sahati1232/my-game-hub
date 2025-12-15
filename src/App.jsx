@@ -29,9 +29,8 @@ function App() {
   }, []);
 
   return (
-    <>
-      {loading && <LoadingScreen />}
     <Router>
+      {loading && <LoadingScreen />}
       <ScrollToTop />
       <div className="app-container" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
         <Navbar />
@@ -47,7 +46,6 @@ function App() {
         </main>
       </div>
     </Router>
-    </>
   );
 }
 

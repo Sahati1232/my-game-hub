@@ -23,10 +23,10 @@ const PlayPage = () => {
 
   // record this play in recentlyPlayed once when the PlayPage mounts
   useEffect(() => {
-    if (game && game.id) {
+    if (game?.id) {
       try { addRecentlyPlayed(game.id); } catch (e) { /* noop */ }
     }
-  }, [game && game.id]);
+  }, [game?.id]);
 
   return (
     <motion.div
