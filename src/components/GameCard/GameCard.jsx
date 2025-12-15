@@ -611,27 +611,41 @@ const GameCard = ({ game }) => {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 8 }}
-        whileHover={{ y: -4 }}
+        whileHover={{ y: -8, scale: 1.02 }}
         transition={{ 
           type: "spring", 
-          stiffness: 300, 
-          damping: 30,
+          stiffness: 400, 
+          damping: 25,
           opacity: { duration: 0.25 }
         }}
         style={{
           background: '#111118',
-          borderRadius: 10,
+          borderRadius: 12,
           overflow: 'hidden',
           boxShadow: hovered 
-            ? '0 8px 24px rgba(0,0,0,0.3)'
-            : '0 2px 8px rgba(0,0,0,0.2)',
+            ? `0 20px 40px rgba(0,0,0,0.4), 0 0 0 1px ${accentColor}40`
+            : '0 4px 12px rgba(0,0,0,0.2)',
           cursor: 'pointer',
           width: '100%',
-          border: hovered ? '1px solid rgba(99, 102, 241, 0.3)' : '1px solid rgba(255,255,255,0.05)',
+          border: hovered ? `1px solid ${accentColor}60` : '1px solid rgba(255,255,255,0.06)',
           position: 'relative',
-          transition: 'box-shadow 200ms ease, border-color 200ms ease',
+          transition: 'box-shadow 250ms ease, border-color 250ms ease',
         }}
       >
+        {/* Hover glow overlay */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: hovered ? 1 : 0 }}
+          transition={{ duration: 0.3 }}
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background: `radial-gradient(ellipse at 30% 0%, ${accentColor}15 0%, transparent 60%)`,
+            pointerEvents: 'none',
+            zIndex: 1
+          }}
+        />
+
         {/* Thumbnail / Left Section */}
         <div className="game-card-thumb" style={{ 
           overflow: 'hidden', 
@@ -639,22 +653,26 @@ const GameCard = ({ game }) => {
           background: '#0a0a0f',
         }}>
           {/* Category accent bar */}
-          <div style={{
-            position: 'absolute',
-            top: 0, left: 0, right: 0,
-            height: '3px',
-            background: accentColor,
-            zIndex: 10,
-            opacity: 0.8,
-          }} />
+          <motion.div 
+            animate={{ scaleX: hovered ? 1 : 0.6, opacity: hovered ? 1 : 0.7 }}
+            transition={{ duration: 0.3 }}
+            style={{
+              position: 'absolute',
+              top: 0, left: 0, right: 0,
+              height: '3px',
+              background: `linear-gradient(90deg, ${accentColor}, ${accentColor}80)`,
+              zIndex: 10,
+              transformOrigin: 'left',
+            }}
+          />
           
           {/* Image */}
           <motion.img
             src={game.thumbnail}
             alt={game.title}
             loading="lazy"
-            animate={hovered ? { scale: 1.05 } : { scale: 1 }}
-            transition={{ duration: 0.3, ease: 'easeOut' }}
+            animate={hovered ? { scale: 1.08 } : { scale: 1 }}
+            transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
             style={{
               width: '100%',
               height: '100%',
@@ -663,14 +681,64 @@ const GameCard = ({ game }) => {
             }}
           />
           
-          {/* Subtle gradient overlay for better text contrast */}
+          {/* Gradient overlay */}
           <div style={{ 
             position: 'absolute', 
             inset: 0, 
-            background: 'linear-gradient(90deg, transparent 50%, rgba(17,17,24,0.9) 100%)',
+            background: 'linear-gradient(90deg, transparent 40%, rgba(17,17,24,0.95) 100%)',
             pointerEvents: 'none',
             zIndex: 5
           }} />
+
+          {/* Game-specific decoration overlay */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: hovered ? 0.9 : 0.5 }}
+            transition={{ duration: 0.4 }}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              zIndex: 12,
+              pointerEvents: 'none',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            {renderDecoration(game.id, hovered)}
+          </motion.div>
+
+          {/* Play button overlay on hover */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: hovered ? 1 : 0, scale: hovered ? 1 : 0.8 }}
+            transition={{ duration: 0.2 }}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              background: 'rgba(0,0,0,0.4)',
+              zIndex: 15,
+              pointerEvents: 'none'
+            }}
+          >
+            <div style={{
+              width: 48,
+              height: 48,
+              borderRadius: '50%',
+              background: accentColor,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: `0 4px 20px ${accentColor}60`
+            }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+            </div>
+          </motion.div>
 
           {/* Favorite button */}
           <button
@@ -680,10 +748,11 @@ const GameCard = ({ game }) => {
               position: 'absolute', top: 8, right: 8, zIndex: 20,
               width: 32, height: 32, borderRadius: 8, border: 'none',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: 'rgba(0,0,0,0.5)', 
+              background: 'rgba(0,0,0,0.6)', 
               cursor: 'pointer', 
               color: isFavorite ? '#f87171' : 'rgba(255,255,255,0.7)',
-              transition: 'background 150ms ease'
+              transition: 'all 150ms ease',
+              backdropFilter: 'blur(4px)'
             }}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill={isFavorite ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2">
@@ -697,17 +766,21 @@ const GameCard = ({ game }) => {
           display: 'flex', 
           flexDirection: 'column',
           justifyContent: 'center',
-          padding: '12px 14px'
+          padding: '12px 14px',
+          position: 'relative',
+          zIndex: 2
         }}>
-          <h3 style={{ 
-            fontSize: '0.95rem',
-            fontWeight: 600,
-            color: '#ffffff',
-            margin: '0 0 4px 0',
-            lineHeight: 1.3
-          }}>
+          <motion.h3 
+            animate={{ color: hovered ? '#ffffff' : '#e4e4e7' }}
+            style={{ 
+              fontSize: '0.95rem',
+              fontWeight: 600,
+              margin: '0 0 4px 0',
+              lineHeight: 1.3
+            }}
+          >
             {game.title}
-          </h3>
+          </motion.h3>
           
           <p style={{ 
             fontSize: '0.8rem',
